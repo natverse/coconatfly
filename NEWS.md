@@ -1,5 +1,10 @@
 # coconatfly (development version)
 
+* new `cf_add_key()` to add keys to metadata tables from other sources, finding the
+  id and dataset columns and standardising dataset names
+* new `meta2cfids()` to convert such tables, including selections copied from
+  bigclust, to `cf_ids()` lists or calls
+
 # coconatfly 0.2.4
 ## What's Changed
 * Handle missing partners in `cf_cosine_plot()` by @jefferis in https://github.com/natverse/coconatfly/pull/36

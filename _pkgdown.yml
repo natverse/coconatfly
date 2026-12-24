@@ -7,6 +7,8 @@ reference:
   desc: Functions for specifying and manipulating neuron IDs across datasets
   contents:
   - cf_ids
+  - cf_add_key
+  - meta2cfids
   - keys
   - keys2df
   - keys2list
