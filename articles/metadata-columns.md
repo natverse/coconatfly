@@ -18,19 +18,19 @@ library(dplyr)
 The [`cf_meta()`](https://natverse.org/coconatfly/reference/cf_meta.md)
 function returns these standard columns:
 
-| Column     | Description                                                           |
-|------------|-----------------------------------------------------------------------|
-| `id`       | Neuron identifier (dataset-specific)                                  |
-| `key`      | Unique identifier across all datasets (format: `dataset:id`)          |
-| `dataset`  | Source dataset name                                                   |
-| `class`    | Top-level cell class (optionally harmonised)                          |
-| `subclass` | Cell subclass                                                         |
-| `type`     | Cell type name, the finest classification level                       |
+| Column | Description |
+|----|----|
+| `id` | Neuron identifier (dataset-specific) |
+| `key` | Unique identifier across all datasets (format: `dataset:id`) |
+| `dataset` | Source dataset name |
+| `class` | Top-level cell class (optionally harmonised) |
+| `subclass` | Cell subclass |
+| `type` | Cell type name, the finest classification level |
 | `instance` | Individual neuron properties (typically formatted as `{type}_{side}`) |
-| `side`     | Normalised to L/R/M (left/right/midline) or NA                        |
-| `sex`      | M or F, based on the dataset                                          |
-| `tissue`   | brain, vnc, or cns depending on dataset                               |
-| `group`    | Numeric grouping of related neurons within dataset                    |
+| `side` | Normalised to L/R/M (left/right/midline) or NA |
+| `sex` | M or F, based on the dataset |
+| `tissue` | brain, vnc, or cns depending on dataset |
+| `group` | Numeric grouping of related neurons within dataset |
 
 ### Example: MBON01 across datasets
 

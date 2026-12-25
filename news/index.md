@@ -2,6 +2,16 @@
 
 ## coconatfly (development version)
 
+- new
+  [`cf_add_key()`](https://natverse.org/coconatfly/reference/cf_add_key.md)
+  to add keys to metadata tables from other sources, finding the id and
+  dataset columns and standardising dataset names
+- new
+  [`meta2cfids()`](https://natverse.org/coconatfly/reference/meta2cfids.md)
+  to convert such tables, including selections copied from bigclust, to
+  [`cf_ids()`](https://natverse.org/coconatfly/reference/cf_ids.md)
+  lists or calls
+
 ## coconatfly 0.2.4
 
 ### What’s Changed

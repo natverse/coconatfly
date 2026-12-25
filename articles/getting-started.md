@@ -715,7 +715,7 @@ we suspect the downstream cell type interactions are more diagnostic for
 mbonmeta %>% 
   filter(grepl("MBON(25|34|24|26|33|35)", type)) %>% 
   cf_cosine_plot(partners = 'out')
-#> Matching types across datasets. Keeping 949/1844 output connections with total weight 25990/42677 (61%)
+#> Matching types across datasets. Keeping 950/1844 output connections with total weight 25997/42677 (61%)
 ```
 
 ![](getting-started_files/figure-html/unnamed-chunk-7-1.png)

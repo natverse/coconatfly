@@ -312,6 +312,10 @@ Functions for specifying and manipulating neuron IDs across datasets
 - [`cf_ids()`](https://natverse.org/coconatfly/reference/cf_ids.md)
   [`c(`*`<cidlist>`*`)`](https://natverse.org/coconatfly/reference/cf_ids.md)
   : Specify ids for fly connectome datasets
+- [`cf_add_key()`](https://natverse.org/coconatfly/reference/cf_add_key.md)
+  : Add coconatfly keys to a metadata table from any source
+- [`meta2cfids()`](https://natverse.org/coconatfly/reference/meta2cfids.md)
+  : Convert a metadata table from any source into coconatfly ids
 - [`keys()`](https://natverse.org/coconatfly/reference/keys.md)
   [`keys2df()`](https://natverse.org/coconatfly/reference/keys.md)
   [`keys2list()`](https://natverse.org/coconatfly/reference/keys.md) :
