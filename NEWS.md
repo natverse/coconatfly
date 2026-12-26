@@ -4,6 +4,8 @@
   id and dataset columns and standardising dataset names
 * new `meta2cfids()` to convert such tables, including selections copied from
   bigclust, to `cf_ids()` lists or calls
+* new `drop_query_partners` argument for `multi_connection_table()` to leave out
+  connections between the query neurons
 
 # coconatfly 0.2.4
 ## What's Changed
