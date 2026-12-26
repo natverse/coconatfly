@@ -11,6 +11,9 @@
   to convert such tables, including selections copied from bigclust, to
   [`cf_ids()`](https://natverse.org/coconatfly/reference/cf_ids.md)
   lists or calls
+- new `drop_query_partners` argument for
+  [`multi_connection_table()`](https://natverse.org/coconatfly/reference/cf_cosine_plot.md)
+  to leave out connections between the query neurons
 
 ## coconatfly 0.2.4
 

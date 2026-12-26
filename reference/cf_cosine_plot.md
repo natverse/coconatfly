@@ -39,7 +39,7 @@ multi_connection_table(
   group = "type",
   nhops = 0L,
   min_frac = 0.005,
-  remove_query = FALSE,
+  drop_query_partners = FALSE,
   check_missing = TRUE,
   min_datasets = Inf,
   prefer.foreign = NA,
@@ -158,6 +158,13 @@ multi_connection_table(
 
   The cluster method to use (see
   [`hclust`](https://rdrr.io/r/stats/hclust.html))
+
+- drop_query_partners:
+
+  Whether to drop partners that are themselves query neurons, leaving
+  only connections with other neurons (default `FALSE`). Other neurons
+  of the same type are kept. When `nhops>0` query neurons are dropped at
+  every hop.
 
 - check_missing:
 
