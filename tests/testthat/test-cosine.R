@@ -53,3 +53,48 @@ test_that("cosine plot with v2 flywire data", {
   on.exit(options(op))
   cf_cosine_plot(cf_ids('/type:LAL0(08|09|10|42)', datasets = c("hemibrain", "fx")))
 })
+
+test_that("drop_query_partners drops connections between query neurons", {
+  # q1 and q2 connect to each other as well as to other neurons. fw:10003 has the
+  # same type as the query neurons but is not one of them, so it must be kept
+  edges <- data.frame(
+    pre_key  = c("fw:10001", "fw:10001", "fw:10001", "fw:10002", "fw:10002",
+                 "fw:10011", "fw:10012"),
+    post_key = c("fw:10002", "fw:10011", "fw:10003", "fw:10001", "fw:10012",
+                 "fw:10001", "fw:10002"),
+    weight   = c(20, 10, 5, 8, 6, 7, 9))
+  types <- c("fw:10001"="Q", "fw:10002"="Q", "fw:10003"="Q", "fw:10011"="A",
+             "fw:10012"="B")
+  mock_partners <- function(ids, threshold=1L, partners="outputs", ...) {
+    outputs <- partners=="outputs"
+    e <- edges[edges[[if(outputs) "pre_key" else "post_key"]] %in% ids, ]
+    e$type <- unname(types[e[[if(outputs) "post_key" else "pre_key"]]])
+    e$dataset <- "flywire"
+    e
+  }
+  testthat::local_mocked_bindings(cf_partners = mock_partners)
+  q <- c("fw:10001", "fw:10002")
+
+  # the default keeps every connection
+  all <- multi_connection_table(q, partners=c("inputs", "outputs"))
+  expect_equal(nrow(all), 9L)
+
+  mct <- multi_connection_table(q, partners=c("inputs", "outputs"),
+                                drop_query_partners=TRUE)
+  partner <- ifelse(mct$partners=="inputs", mct$pre_key, mct$post_key)
+  expect_setequal(partner[mct$partners=="inputs"], c("fw:10011", "fw:10012"))
+  expect_setequal(partner[mct$partners=="outputs"],
+                  c("fw:10011", "fw:10012", "fw:10003"))
+  # nothing else is lost
+  keep <- !ifelse(all$partners=="inputs", all$pre_key, all$post_key) %in% q
+  expect_equal(mct, all[keep, ])
+
+  # and in one direction
+  out <- multi_connection_table(q, partners="outputs", drop_query_partners=TRUE)
+  expect_equal(out$post_key, c("fw:10011", "fw:10003", "fw:10012"))
+  # query neurons connected only to each other are reported as dropped
+  edges <- edges[edges$pre_key=="fw:10001" | edges$post_key=="fw:10001", ]
+  expect_warning(
+    multi_connection_table(q, partners="outputs", drop_query_partners=TRUE),
+    "Dropping 1 key")
+})
