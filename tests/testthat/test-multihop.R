@@ -85,6 +85,19 @@ test_that("remove_query drops query neurons from the target set", {
   expect_false("Q" %in% colnames(eff1))
 })
 
+test_that("multi_connection_table drops query partners for multihop", {
+  # 10001 -> 10011 -> 10021 and back to the query neuron 10001
+  edges <- data.frame(pre_key=c("fw:10001", "fw:10011", "fw:10011"),
+                      post_key=c("fw:10011", "fw:10021", "fw:10001"),
+                      type=c("A", "X", "Q"), weight=c(10, 8, 6), dataset="flywire")
+  testthat::local_mocked_bindings(cf_partners = function(ids, ...)
+    edges[edges$pre_key %in% as.character(ids), ])
+  mct <- function(...) multi_connection_table("fw:10001", partners="outputs",
+                                              nhops=1L, min_frac=0, ...)
+  expect_setequal(mct()$type, c("X", "Q"))
+  expect_setequal(mct(drop_query_partners=TRUE)$type, "X")
+})
+
 test_that("untyped intermediate neurons still propagate connectivity", {
   # q1 -> i1(type A), i2(UNTYPED) ; i1 -> t1(X) ; i2 -> t2(Y). The whole point
   # of multihop is to reach a well typed layer through a poorly typed one, so

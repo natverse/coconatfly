@@ -33,7 +33,7 @@ multi_connection_table(
   group = "type",
   nhops = 0L,
   min_frac = 0.005,
-  remove_query = FALSE,
+  drop_query_partners = FALSE,
   check_missing = TRUE,
   min_datasets = Inf,
   prefer.foreign = NA,
@@ -110,6 +110,11 @@ included even if they are missing from one dataset.}
 similarity.}
 
 \item{method}{The cluster method to use (see \code{\link{hclust}})}
+
+\item{drop_query_partners}{Whether to drop partners that are themselves query
+neurons, leaving only connections with other neurons (default \code{FALSE}).
+Other neurons of the same type are kept. When \code{nhops>0} query neurons
+are dropped at every hop.}
 
 \item{check_missing}{Whether to report if any query neurons are dropped (due
 to insufficient partner neurons) (default:\code{TRUE}).}

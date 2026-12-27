@@ -305,7 +305,8 @@ cf_cosine_plot <- function(ids=NULL, ..., threshold=5,
     x=multi_connection_table(ids, partners = partners, threshold = threshold,
                              group=group, min_datasets = min_datasets,
                              nhops=nhops, min_frac=min_frac,
-                             remove_query=remove_query)
+                             # remove_query only applies to multihop partners
+                             drop_query_partners=remove_query && nhops>0)
 
   cm <- multi_cosine_matrix(x, partners = partners, group=group, nas=nas)
 
@@ -372,6 +373,10 @@ cf_cosine_plot <- function(ids=NULL, ..., threshold=5,
 #'  as part of your logic for doing this.
 #'
 #'@importFrom dplyr distinct all_of
+#'@param drop_query_partners Whether to drop partners that are themselves query
+#'  neurons, leaving only connections with other neurons (default \code{FALSE}).
+#'  Other neurons of the same type are kept. When \code{nhops>0} query neurons
+#'  are dropped at every hop.
 #'@param check_missing Whether to report if any query neurons are dropped (due
 #'  to insufficient partner neurons) (default:\code{TRUE}).
 #'@param min_datasets How many datasets a type must be in to be included in the
@@ -395,7 +400,7 @@ cf_cosine_plot <- function(ids=NULL, ..., threshold=5,
 multi_connection_table <- function(ids, partners=c("inputs", "outputs"),
                                    threshold=1L, group='type',
                                    nhops=0L, min_frac=0.005,
-                                   remove_query=FALSE,
+                                   drop_query_partners=FALSE,
                                    check_missing=TRUE,
                                    min_datasets=Inf,
                                    prefer.foreign=NA,
@@ -411,7 +416,7 @@ multi_connection_table <- function(ids, partners=c("inputs", "outputs"),
     l=sapply(partners, simplify = F, function(p)
       multi_connection_table(kk, partners=p, threshold = threshold, group=group,
                              nhops=nhops, min_frac=min_frac,
-                             remove_query=remove_query,
+                             drop_query_partners=drop_query_partners,
                              check_missing=F, min_datasets = min_datasets,
                              prefer.foreign=prefer.foreign, MoreArgs=MoreArgs,
                              keep.all=keep.all, ...))
@@ -442,11 +447,17 @@ multi_connection_table <- function(ids, partners=c("inputs", "outputs"),
   x <- if(nhops>0)
     multihop_partner_summary(kk, partners=partners, nhops=nhops,
                              threshold=threshold, min_frac=min_frac,
-                             group=group, remove_query=remove_query,
+                             group=group, remove_query=drop_query_partners,
                              MoreArgs=MoreArgs)
   else
     cf_partners(kk, threshold = threshold, partners = partners,
                 MoreArgs = MoreArgs, keep.all=keep.all, ...)
+  if(drop_query_partners && nhops==0) {
+    # before type matching so that types are matched on the remaining partners
+    # (multihop_partner_summary() drops query neurons itself)
+    partner_key <- if(partners=='inputs') 'pre_key' else 'post_key'
+    x <- x[!x[[partner_key]] %in% kk, , drop=FALSE]
+  }
   if(is.character(group))
     x <- match_types(x, group, partners=partners, min_datasets = min_datasets)
   # mark which column was used for the query
