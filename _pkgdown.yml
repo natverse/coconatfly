@@ -19,6 +19,7 @@ reference:
   - cf_partners
   - cf_partner_summary
   - multi_connection_table
+  - hemibrain_malecns_mapping
 - title: Visualisation
   desc: Plot and visualise connectivity data
   contents:

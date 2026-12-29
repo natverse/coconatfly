@@ -10,6 +10,8 @@
   `cf_cosine_plot()` to match partner neurons using cell type labels shared across
   datasets, in the format used by [cocoa](https://github.com/flyconnectome/cocoa)
 * `cf_partner_summary()` can also group neurons by the shared labels of a `mapping`
+* new `hemibrain_malecns_mapping` dataset with shared labels for the hemibrain
+  (v1.2.3) and male CNS (v1.0.1)
 
 # coconatfly 0.2.4
 ## What's Changed

@@ -18,7 +18,8 @@
 #'   to coconatfly are ignored. If a neuron has more than one label then the
 #'   first is used. Ids must come from the same version of each dataset as the
 #'   connectivity data; you will get a warning when none of the partners in a
-#'   dataset has a label.
+#'   dataset has a label. \code{\link{hemibrain_malecns_mapping}} is an example
+#'   for the hemibrain and male CNS.
 #'
 #' @param threshold return only edges with at least this many matches. 0 is an
 #'   option since neuprint sometimes returns 0 weight edges.

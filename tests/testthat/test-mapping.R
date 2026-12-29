@@ -300,3 +300,13 @@ test_that("cf_partner_summary groups by shared label", {
                                   mapping = test_mapping()),
                cf_partner_summary(q, partners = "outputs"))
 })
+
+test_that("hemibrain_malecns_mapping is a valid mapping", {
+  m <- prepare_mapping(hemibrain_malecns_mapping)
+  # nothing was dropped e.g. because of missing labels or duplicate neurons
+  expect_equal(nrow(m), nrow(hemibrain_malecns_mapping))
+  expect_silent(check_mapping(m, c("hemibrain", "malecns")))
+  # every label is in both datasets
+  expect_true(all(count_label_datasets(
+    m$shared_label, m, c("hemibrain", "malecns")) == 2L))
+})

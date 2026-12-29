@@ -78,7 +78,8 @@ fancr and fafbseg functions have usually used a \code{>}
   to coconatfly are ignored. If a neuron has more than one label then the
   first is used. Ids must come from the same version of each dataset as the
   connectivity data; you will get a warning when none of the partners in a
-  dataset has a label.
+  dataset has a label. \code{\link{hemibrain_malecns_mapping}} is an example
+  for the hemibrain and male CNS.
 }
 \examples{
 \donttest{

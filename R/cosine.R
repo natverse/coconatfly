@@ -237,7 +237,10 @@ multi_cosine_matrix <- function(x, partners, nas, group='type') {
 #' # look at the results interactively
 #' cf_cosine_plot(cf_ids("/type:LAL.+"), interactive=TRUE)
 #'
-#' # match partners using labels from a saved cocoa project
+#' # match partners using cell type labels shared across datasets
+#' cf_cosine_plot(cf_ids("/type:LAL.+", datasets=c("hemibrain", "malecns")),
+#'   mapping=hemibrain_malecns_mapping)
+#' # the same with labels from a saved cocoa project
 #' cf_cosine_plot(cf_ids("/type:LAL.+", datasets=c("hemibrain", "malecns")),
 #'   mapping="myproject/mapping.parquet")
 #' }
