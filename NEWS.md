@@ -6,6 +6,9 @@
   bigclust, to `cf_ids()` lists or calls
 * new `drop_query_partners` argument for `multi_connection_table()` to leave out
   connections between the query neurons
+* new `mapping` argument for `cf_partners()`, `multi_connection_table()` and
+  `cf_cosine_plot()` to match partner neurons using cell type labels shared across
+  datasets, in the format used by [cocoa](https://github.com/flyconnectome/cocoa)
 
 # coconatfly 0.2.4
 ## What's Changed

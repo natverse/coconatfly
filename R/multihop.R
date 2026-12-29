@@ -18,7 +18,8 @@
 # NULL if the walk dies out.
 multihop_effective_matrix <- function(dskeys, partners, nhops, threshold,
                                       min_frac, group = "type",
-                                      remove_query = FALSE, MoreArgs = list()) {
+                                      remove_query = FALSE, MoreArgs = list(),
+                                      mapping = NULL) {
   stopifnot(nhops >= 1L)
   # one min_frac per stage: nhops intermediate prunes + 1 terminal cut
   mf <- rep_len(min_frac, nhops + 1L)
@@ -33,7 +34,7 @@ multihop_effective_matrix <- function(dskeys, partners, nhops, threshold,
   for (h in seq_len(nhops + 1L)) {
     if (length(frontier) == 0) return(NULL)
     tbl <- cf_partners(frontier, threshold = threshold, partners = partners,
-                       MoreArgs = MoreArgs)
+                       MoreArgs = MoreArgs, mapping = mapping)
     if (is.null(tbl) || nrow(tbl) == 0) return(NULL)
     if (is.character(group) && !group %in% colnames(tbl))
       stop("Grouping column `", group, "` not present in cf_partners result!")
@@ -136,17 +137,19 @@ multihop_effective_matrix <- function(dskeys, partners, nhops, threshold,
 # be dropped into multi_connection_table.
 multihop_partner_summary <- function(kk, partners, nhops, threshold, min_frac,
                                      group = "type", remove_query = FALSE,
-                                     MoreArgs = list()) {
+                                     MoreArgs = list(), mapping = NULL) {
   kk <- keys(kk)
   kdf <- keys2df(kk)
   datasets <- unique(kdf$dataset)
+  # check now since we fetch partners for one dataset at a time
+  if (!is.null(mapping)) check_mapping(mapping, datasets)
   res <- lapply(datasets, function(ds) {
     dskeys <- kk[kdf$dataset == ds]
     ma <- if (!is.null(MoreArgs[[ds]])) MoreArgs[ds] else list()
     eff <- multihop_effective_matrix(
       dskeys, partners = partners, nhops = nhops, threshold = threshold,
       min_frac = min_frac, group = group, remove_query = remove_query,
-      MoreArgs = ma)
+      MoreArgs = ma, mapping = mapping)
     .mh_matrix2df(eff, dataset = ds, partners = partners, group = group)
   })
   dplyr::bind_rows(res)
