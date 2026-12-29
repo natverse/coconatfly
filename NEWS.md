@@ -9,6 +9,7 @@
 * new `mapping` argument for `cf_partners()`, `multi_connection_table()` and
   `cf_cosine_plot()` to match partner neurons using cell type labels shared across
   datasets, in the format used by [cocoa](https://github.com/flyconnectome/cocoa)
+* `cf_partner_summary()` can also group neurons by the shared labels of a `mapping`
 
 # coconatfly 0.2.4
 ## What's Changed

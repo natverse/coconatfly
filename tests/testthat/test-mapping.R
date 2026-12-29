@@ -258,3 +258,45 @@ test_that("multihop connectivity can use shared labels", {
                            mapping = subset(test_mapping(), dataset == "hemibrain")),
     "no labels for: malecns")
 })
+
+test_that("cf_partner_summary groups by shared label", {
+  local_test_partners()
+  local_mocked_bindings(cf_meta = function(ids, ...) {
+    df <- keys2df(ids)
+    df$key <- keys(df)
+    df$type <- c(hemibrain = "Qh", malecns = "Qm")[df$dataset]
+    df$class <- "central"
+    df
+  })
+  s <- cf_partner_summary(q, partners = "outputs", mapping = test_mapping())
+  # 10014 has no label
+  expect_equal(nrow(s), 6L)
+  expect_equal(unique(s$query), c("mc:Q", "hb:Q"))
+  mcs <- s[s$dataset == "malecns", ]
+  expect_equal(mcs$shared_label.post, c("A1", "B1,B2"))
+  expect_equal(mcs$weight, c(20, 10))
+  expect_equal(mcs$npost, 1:2)
+
+  # weights are a fraction of all 25 synapses including those with 10014
+  s <- cf_partner_summary(q, partners = "outputs", mapping = test_mapping(),
+                          normalise = TRUE)
+  expect_equal(sum(s$weight[s$dataset == "hemibrain"]), 22/25)
+  expect_equal(sum(s$weight[s$dataset == "malecns"]), 1)
+
+  m <- cf_partner_summary(q, partners = "outputs", mapping = test_mapping(),
+                          rval = "matrix")
+  expect_equal(m[c("hb:Q", "mc:Q"), c("A1", "B1,B2", "C1")],
+               rbind("hb:Q" = c(10, 5, 5), "mc:Q" = c(20, 10, 0)),
+               ignore_attr = TRUE)
+
+  # query neurons without a label are kept
+  nolabel <- subset(test_mapping(), id != 10001)
+  s <- cf_partner_summary(q, partners = "outputs", mapping = nolabel)
+  expect_equal(nrow(s), 6L)
+  expect_true(all(is.na(s$shared_label.pre[s$dataset == "hemibrain"])))
+
+  # other groups are not affected
+  expect_equal(cf_partner_summary(q, partners = "outputs", group = "type",
+                                  mapping = test_mapping()),
+               cf_partner_summary(q, partners = "outputs"))
+})

@@ -223,8 +223,9 @@ connection_table2queryids <- function(x) {
 #' @param normalise Whether to normalise the reported weights as a fraction of
 #'   the total for each query cell type (or individual query neuron when
 #'   \code{aggregate.query=TRUE}).
-#' @param group Name of the column to use for grouping. Defaults to type but
-#'   other options could be useful e.g. class or group.
+#' @param group Name of the column to use for grouping. Defaults to type (or
+#'   shared_label with a \code{mapping}) but other options could be useful e.g.
+#'   class or group.
 #' @inheritParams cf_partners
 #' @return a data.frame or (sparse) matrix based on \code{rval}. The column
 #'   \code{n} refers to the number of \emph{partner} neurons.
@@ -232,6 +233,12 @@ connection_table2queryids <- function(x) {
 #' @details This function currently groups by dataset, and pre and postsynaptic
 #'   type. It does not currently group by side. The forms returning matrices
 #'   rely on \code{coconat::\link[coconat]{partner_summary2adjacency_matrix}}.
+#'
+#'   When grouping by the shared labels of a \code{mapping}, partners without a
+#'   label are dropped. They still count towards the total used by
+#'   \code{normalise}, so the weights for each query add up to the fraction of
+#'   its connections that are with labelled partners. Query neurons without a
+#'   label are kept in a group called \code{NA}.
 #'
 #' @examples
 #' \dontrun{
@@ -243,21 +250,30 @@ connection_table2queryids <- function(x) {
 #' lal78in %>%
 #'   tidyr::pivot_wider(id_cols = c(type.pre),
 #'     names_from = c(type.post,dataset), values_from = weight, values_fill = 0)
+#'
+#' # group by labels from a saved cocoa project
+#' cf_partner_summary(cf_ids("DNa02", datasets=c("hemibrain", "malecns")),
+#'   threshold=10, partners='in', mapping="myproject/mapping.parquet")
 #' }
 #' @importFrom glue glue
 #' @importFrom dplyr .data select mutate left_join group_by n_distinct summarise
 #'   arrange desc across ungroup
 cf_partner_summary <- function(ids, threshold=1L, partners=c("inputs", "outputs"),
                                aggregate.query=TRUE, normalise=FALSE,
-                               group='type',
+                               group=if(is.null(mapping)) 'type' else 'shared_label',
                                rval=c("data.frame", "sparse", "matrix"),
                                MoreArgs=list(),
-                               use_superclass=getOption("coconatfly.use_superclass", FALSE)) {
+                               use_superclass=getOption("coconatfly.use_superclass", FALSE),
+                               mapping=NULL) {
   # ids=expand_ids(ids)
   partners=match.arg(partners)
   rval=match.arg(rval)
-  pp=cf_partners(ids, threshold = threshold, partners = partners, MoreArgs=MoreArgs)
+  mapping=prepare_mapping(mapping)
+  pp=cf_partners(ids, threshold = threshold, partners = partners,
+                 MoreArgs=MoreArgs, mapping=mapping)
   qmeta=cf_meta(ids)
+  if(!is.null(mapping))
+    qmeta$shared_label=shared_labels(qmeta$key, mapping)
   if(length(group)>1)
     warning("The first grouping column will be used as a master group!")
   if(!all(group %in% colnames(pp)))
@@ -299,6 +315,10 @@ cf_partner_summary <- function(ids, threshold=1L, partners=c("inputs", "outputs"
   }
   if(normalise) {
     pp2 <- pp2 %>% group_by(query) %>% mutate(weight=weight/sum(weight)) %>% ungroup()
+  }
+  if(!is.null(mapping) && 'shared_label' %in% group) {
+    # after normalising so that weights remain a fraction of all connections
+    pp2 <- pp2 %>% filter(!is.na(.data[[paste0("shared_label.", pfix)]]))
   }
 
   if(rval=='data.frame') {
