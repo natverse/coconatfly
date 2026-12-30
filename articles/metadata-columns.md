@@ -37,7 +37,7 @@ function returns these standard columns:
 ``` r
 mbon01 <- cf_meta(cf_ids("MBON01", datasets = c("flywire", "malecns")))
 #> Loading required namespace: git2r
-#> Using malecns dataset `male-cns:v1.0`.
+#> Using malecns dataset `male-cns:v1.0.1`.
 #> See ?malecns section Package Options for details.
 #> For high-quality h5 bridging registrations (malecns <-> JRC2018U),
 #> run mcns_download_xforms2() once to download, then
@@ -47,13 +47,13 @@ mbon01 %>%
 #>                   id        class   type side sex tissue dataset
 #> 1 720575940624117245      central MBON01    R   F  brain flywire
 #> 2 720575940643309197      central MBON01    L   F  brain flywire
-#> 3             520151 cb_intrinsic MBON01    L   M    cns malecns
-#> 4              10013 cb_intrinsic MBON01    R   M    cns malecns
+#> 3              10013 cb_intrinsic MBON01    R   M    cns malecns
+#> 4             520151 cb_intrinsic MBON01    L   M    cns malecns
 #>                     key
 #> 1 fw:720575940624117245
 #> 2 fw:720575940643309197
-#> 3             mc:520151
-#> 4              mc:10013
+#> 3              mc:10013
+#> 4             mc:520151
 ```
 
 ## Dataset properties

@@ -74,7 +74,7 @@ dr_coconatfly()
 #>             version
 #> 1  hemibrain:v1.2.1
 #> 2       manc:v1.2.3
-#> 3     male-cns:v1.0
+#> 3   male-cns:v1.0.1
 #> 4 optic-lobe:v1.0.1
 #> 5               783
 #> 6              <NA>
