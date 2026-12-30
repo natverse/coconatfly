@@ -47,8 +47,8 @@ style across all datasets. Can also be set via the
 
 \item{mapping}{Optional cell type labels shared across datasets. Either a
 \code{data.frame} with columns \code{dataset}, \code{id} and \code{label}
-or the path to a parquet, feather or csv file containing one, such as the
-\code{mapping.parquet} of a saved cocoa project. See details.}
+or the path to a parquet, arrow, feather or csv file containing one, such
+as the \code{mapping.parquet} of a saved cocoa project. See details.}
 }
 \value{
 A data.frame or a named list (when \code{bind.rows=FALSE}). When

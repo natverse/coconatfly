@@ -11,8 +11,8 @@ prepare_mapping <- function(x) {
   if(is.null(x) || inherits(x, 'cf_mapping')) return(x)
   if(is.character(x)) x=read_mapping(x)
   if(!is.data.frame(x))
-    stop("`mapping` must be a data.frame or the path to a parquet, feather or ",
-         "csv file.")
+    stop("`mapping` must be a data.frame or the path to a parquet, arrow, ",
+         "feather or csv file.")
   missing_cols=setdiff(c("dataset", "id", "label"), colnames(x))
   if(length(missing_cols)>0)
     stop("`mapping` must have columns dataset, id and label. Missing: ",
@@ -47,11 +47,12 @@ read_mapping <- function(path) {
   if(identical(ext, "csv"))
     return(utils::read.csv(path, colClasses = 'character',
                            na.strings = c('', 'NA'), check.names = FALSE))
-  if(!ext %in% c("parquet", "feather"))
-    stop("`mapping` must be a parquet, feather or csv file, not: ", path)
+  if(!ext %in% c("parquet", "arrow", "feather"))
+    stop("`mapping` must be a parquet, arrow, feather or csv file, not: ", path)
   if(!requireNamespace('arrow', quietly = TRUE))
     stop("Please install suggested package arrow to read ", ext, " files:\n",
          "install.packages('arrow')")
+  # NB .arrow is now the recommended extension for (version 2) feather files
   if(identical(ext, "parquet")) arrow::read_parquet(path)
   else arrow::read_ipc_file(path)
 }

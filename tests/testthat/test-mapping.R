@@ -117,7 +117,7 @@ test_that("mappings can be read from disk", {
   expect_error(prepare_mapping(file.path(td, "none.csv")), "There is no")
   file.create(file.path(td, "mapping.json"))
   expect_error(prepare_mapping(file.path(td, "mapping.json")),
-               "must be a parquet, feather or csv")
+               "must be a parquet, arrow, feather or csv")
 
   skip_if_not_installed("arrow")
   f <- file.path(td, "mapping.parquet")
@@ -125,9 +125,11 @@ test_that("mappings can be read from disk", {
   df$label <- factor(df$label)
   arrow::write_parquet(df, f)
   expect_equal(prepare_mapping(f), m)
-  f <- file.path(td, "mapping.feather")
-  arrow::write_ipc_file(df, f)
-  expect_equal(prepare_mapping(f), m)
+  for(ext in c("arrow", "feather")) {
+    f <- file.path(td, paste0("mapping.", ext))
+    arrow::write_ipc_file(df, f)
+    expect_equal(prepare_mapping(f), m)
+  }
 })
 
 test_that("cf_partners adds shared labels", {
