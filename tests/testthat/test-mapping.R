@@ -126,7 +126,7 @@ test_that("mappings can be read from disk", {
   arrow::write_parquet(df, f)
   expect_equal(prepare_mapping(f), m)
   f <- file.path(td, "mapping.feather")
-  arrow::write_feather(df, f)
+  arrow::write_ipc_file(df, f)
   expect_equal(prepare_mapping(f), m)
 })
 

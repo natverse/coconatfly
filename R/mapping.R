@@ -53,7 +53,7 @@ read_mapping <- function(path) {
     stop("Please install suggested package arrow to read ", ext, " files:\n",
          "install.packages('arrow')")
   if(identical(ext, "parquet")) arrow::read_parquet(path)
-  else arrow::read_feather(path)
+  else arrow::read_ipc_file(path)
 }
 
 # private function to check that a prepared mapping covers all these datasets
