@@ -74,7 +74,7 @@ cf_partner_summary(
 
   Optional cell type labels shared across datasets. Either a
   `data.frame` with columns `dataset`, `id` and `label` or the path to a
-  parquet, feather or csv file containing one, such as the
+  parquet, arrow, feather or csv file containing one, such as the
   `mapping.parquet` of a saved cocoa project. See details.
 
 ## Value
