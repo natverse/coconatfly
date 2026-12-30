@@ -45,14 +45,23 @@ test_that("key handling works", {
     "No matching ids")
 })
 
-test_that("fanc/banc ids/metadata", {
+test_that("fanc ids/metadata", {
   skip_if_not_installed('fancr')
   skip_if_not_installed('reticulate')
-  expect_in(
-    suppressWarnings(cf_ids(fanc='/type:DNa01', expand = TRUE)$fanc),
-    fancr::fanc_latestid(c("648518346488820970", "648518346475464576"),
-                         version='latest'))
+  latest <- try(fancr::fanc_latestid(c("648518346488820970", "648518346475464576"),
+                                     version='latest'))
+  skip_if(inherits(latest, 'try-error'), message = 'FANC server is unavailable.')
+  reticulate::py_clear_last_error()
+  dna01 <- try(suppressWarnings(cf_ids(fanc='/type:DNa01', expand = TRUE)$fanc))
+  # python errors come from the FANC server, so do not skip for errors in R code
+  skip_if(inherits(dna01, 'try-error') && !is.null(reticulate::py_last_error()),
+          message = 'FANC server is unavailable.')
+  expect_in(dna01, latest)
+})
 
+test_that("banc ids/metadata", {
+  skip_if_not_installed('fancr')
+  skip_if_not_installed('reticulate')
   skip_if_not_installed('bancr')
   skip_if(inherits(suppressWarnings(bancr::register_banc_coconat()), 'try-error'))
   expect_length(dna02keys <- suppressWarnings(cf_ids(banc='/DNa02', keys = T)), 2L)
