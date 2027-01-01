@@ -30,7 +30,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Flexible function for fetching partner data across datasets</h1>
-      <small class="dont-index">Source: <a href="https://github.com/natverse/coconatfly/blob/feature/shared-label-mapping/R/partners.R" class="external-link"><code>R/partners.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/natverse/coconatfly/blob/fix/ci-workflows/R/partners.R" class="external-link"><code>R/partners.R</code></a></small>
       <div class="d-none name"><code>cf_partners.Rd</code></div>
     </div>
 
@@ -48,8 +48,7 @@
 <span>  MoreArgs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  keep.all <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  use_superclass <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"coconatfly.use_superclass"</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
-<span>  harmonise_class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"coconatfly.harmonise_class"</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
-<span>  mapping <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  harmonise_class <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"coconatfly.harmonise_class"</span>, <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -100,20 +99,10 @@ columns to superclass/class/subclass. Can also be set via the
 style across all datasets. Can also be set via the
 <code>coconatfly.harmonise_class</code> option.</p></dd>
 
-
-<dt id="arg-mapping">mapping<a class="anchor" aria-label="anchor" href="#arg-mapping"></a></dt>
-<dd><p>Optional cell type labels shared across datasets. Either a
-<code>data.frame</code> with columns <code>dataset</code>, <code>id</code> and <code>label</code>
-or the path to a parquet, arrow, feather or csv file containing one, such
-as the <code>mapping.parquet</code> of a saved cocoa project. See details.</p></dd>
-
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data.frame or a named list (when <code>bind.rows=FALSE</code>). When
-  <code>mapping</code> is supplied there is an additional column
-  <code>shared_label</code> for the partner neurons, which is <code>NA</code> for those
-  without a label.</p>
+    <p>A data.frame or a named list (when <code>bind.rows=FALSE</code>)</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -125,16 +114,6 @@ as the <code>mapping.parquet</code> of a saved cocoa project. See details.</p></
   layer names the arguments that will be passed to dataset-specific functions
   such as <code><a href="https://rdrr.io/pkg/fafbseg/man/flywire_partner_summary2.html" class="external-link">fafbseg::flywire_partner_summary2</a></code> and
   <code><a href="https://natverse.org/malevnc/reference/manc_connection_table.html" class="external-link">malevnc::manc_connection_table</a></code>.</p>
-<p><code>mapping</code> assigns neurons to cell types that are shared across
-  datasets, e.g. as worked out by the
-  <a href="https://github.com/flyconnectome/cocoa" class="external-link">cocoa</a> Python package. It has
-  one row for each neuron with columns <code>dataset</code>, <code>id</code> and
-  <code>label</code>. Any other columns, rows without a label and datasets unknown
-  to coconatfly are ignored. If a neuron has more than one label then the
-  first is used. Ids must come from the same version of each dataset as the
-  connectivity data; you will get a warning when none of the partners in a
-  dataset has a label. <code><a href="hemibrain_malecns_mapping.html">hemibrain_malecns_mapping</a></code> is an example
-  for the hemibrain and male CNS.</p>
     </div>
 
     <div class="section level2">
