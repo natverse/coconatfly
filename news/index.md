@@ -14,6 +14,18 @@
 - new `drop_query_partners` argument for
   [`multi_connection_table()`](https://natverse.org/coconatfly/reference/cf_cosine_plot.md)
   to leave out connections between the query neurons
+- new `mapping` argument for
+  [`cf_partners()`](https://natverse.org/coconatfly/reference/cf_partners.md),
+  [`multi_connection_table()`](https://natverse.org/coconatfly/reference/cf_cosine_plot.md)
+  and
+  [`cf_cosine_plot()`](https://natverse.org/coconatfly/reference/cf_cosine_plot.md)
+  to match partner neurons using cell type labels shared across
+  datasets, in the format used by
+  [cocoa](https://github.com/flyconnectome/cocoa)
+- [`cf_partner_summary()`](https://natverse.org/coconatfly/reference/cf_partner_summary.md)
+  can also group neurons by the shared labels of a `mapping`
+- new `hemibrain_malecns_mapping` dataset with shared labels for the
+  hemibrain (v1.2.3) and male CNS (v1.0.1)
 - numeric ids that may already have been rounded to a different id (2^53
   or more) now give a warning as well as becoming `NA`
 

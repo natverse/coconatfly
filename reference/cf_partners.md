@@ -13,7 +13,8 @@ cf_partners(
   MoreArgs = list(),
   keep.all = FALSE,
   use_superclass = getOption("coconatfly.use_superclass", FALSE),
-  harmonise_class = getOption("coconatfly.harmonise_class", FALSE)
+  harmonise_class = getOption("coconatfly.harmonise_class", FALSE),
+  mapping = NULL
 )
 ```
 
@@ -62,9 +63,18 @@ cf_partners(
   If `TRUE`, harmonise class values to malecns style across all
   datasets. Can also be set via the `coconatfly.harmonise_class` option.
 
+- mapping:
+
+  Optional cell type labels shared across datasets. Either a
+  `data.frame` with columns `dataset`, `id` and `label` or the path to a
+  parquet, arrow, feather or csv file containing one, such as the
+  `mapping.parquet` of a saved cocoa project. See details.
+
 ## Value
 
-A data.frame or a named list (when `bind.rows=FALSE`)
+A data.frame or a named list (when `bind.rows=FALSE`). When `mapping` is
+supplied there is an additional column `shared_label` for the partner
+neurons, which is `NA` for those without a label.
 
 ## Details
 
@@ -80,5 +90,17 @@ dataset-specific functions such as
 [`fafbseg::flywire_partner_summary2`](https://rdrr.io/pkg/fafbseg/man/flywire_partner_summary2.html)
 and
 [`malevnc::manc_connection_table`](https://natverse.org/malevnc/reference/manc_connection_table.html).
+
+`mapping` assigns neurons to cell types that are shared across datasets,
+e.g. as worked out by the
+[cocoa](https://github.com/flyconnectome/cocoa) Python package. It has
+one row for each neuron with columns `dataset`, `id` and `label`. Any
+other columns, rows without a label and datasets unknown to coconatfly
+are ignored. If a neuron has more than one label then the first is used.
+Ids must come from the same version of each dataset as the connectivity
+data; you will get a warning when none of the partners in a dataset has
+a label.
+[`hemibrain_malecns_mapping`](https://natverse.org/coconatfly/reference/hemibrain_malecns_mapping.md)
+is an example for the hemibrain and male CNS.
 
 ## Examples
