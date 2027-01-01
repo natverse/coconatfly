@@ -10,14 +10,32 @@
 #'   such as \code{fafbseg::flywire_partner_summary2} and
 #'   \code{malevnc::manc_connection_table}.
 #'
+#'   \code{mapping} assigns neurons to cell types that are shared across
+#'   datasets, e.g. as worked out by the
+#'   \href{https://github.com/flyconnectome/cocoa}{cocoa} Python package. It has
+#'   one row for each neuron with columns \code{dataset}, \code{id} and
+#'   \code{label}. Any other columns, rows without a label and datasets unknown
+#'   to coconatfly are ignored. If a neuron has more than one label then the
+#'   first is used. Ids must come from the same version of each dataset as the
+#'   connectivity data; you will get a warning when none of the partners in a
+#'   dataset has a label. \code{\link{hemibrain_malecns_mapping}} is an example
+#'   for the hemibrain and male CNS.
+#'
 #' @param threshold return only edges with at least this many matches. 0 is an
 #'   option since neuprint sometimes returns 0 weight edges.
 #' @param partners Whether to return inputs or outputs
 #' @param MoreArgs Additional arguments in the form of a hierarchical list
 #'   (expert use; see details and examples).
+#' @param mapping Optional cell type labels shared across datasets. Either a
+#'   \code{data.frame} with columns \code{dataset}, \code{id} and \code{label}
+#'   or the path to a parquet, arrow, feather or csv file containing one, such
+#'   as the \code{mapping.parquet} of a saved cocoa project. See details.
 #'
 #' @inheritParams cf_meta
-#' @return A data.frame or a named list (when \code{bind.rows=FALSE})
+#' @return A data.frame or a named list (when \code{bind.rows=FALSE}). When
+#'   \code{mapping} is supplied there is an additional column
+#'   \code{shared_label} for the partner neurons, which is \code{NA} for those
+#'   without a label.
 #' @export
 #' @examples
 #' \donttest{
@@ -35,12 +53,18 @@
 #' # use MoreArgs to prefer foreign (flywire/manc) cell types for malecns
 #' cf_partners(cf_ids(malecns='AVLP539'), partners = 'o', threshold=100,
 #'   MoreArgs = list(malecns=list(prefer.foreign=TRUE))
+#'
+#' # add shared labels from a saved cocoa project
+#' cf_partners(cf_ids('DNa02', datasets = c("hemibrain", "malecns")),
+#'   threshold=5, mapping = "myproject/mapping.parquet")
 #' }
 cf_partners <- function(ids, threshold=1L, partners=c("inputs", "outputs"),
                         bind.rows=TRUE, MoreArgs=list(), keep.all=FALSE,
                         use_superclass=getOption("coconatfly.use_superclass", FALSE),
-                        harmonise_class=getOption("coconatfly.harmonise_class", FALSE)) {
+                        harmonise_class=getOption("coconatfly.harmonise_class", FALSE),
+                        mapping=NULL) {
   partners=match.arg(partners)
+  mapping=prepare_mapping(mapping)
   threshold <- checkmate::assert_integerish(
     threshold, lower=0L,len = 1, null.ok = F, all.missing = F)
 
@@ -52,7 +76,8 @@ cf_partners <- function(ids, threshold=1L, partners=c("inputs", "outputs"),
     ss=split(ids$id, ids$dataset)
     res=cf_partners(ss, threshold = threshold, partners = partners,
                     bind.rows = bind.rows, MoreArgs=MoreArgs,
-                    use_superclass=use_superclass, harmonise_class=harmonise_class)
+                    use_superclass=use_superclass, harmonise_class=harmonise_class,
+                    mapping=mapping)
     return(res)
   }
 
@@ -62,6 +87,7 @@ cf_partners <- function(ids, threshold=1L, partners=c("inputs", "outputs"),
 
   # Check that IDs have been expanded (queries resolved)
   check_expanded(ids)
+  if(!is.null(mapping)) check_mapping(mapping, names(ids))
 
   res=vector(mode = 'list', length = length(ids))
   names(res)=names(ids)
@@ -110,6 +136,13 @@ cf_partners <- function(ids, threshold=1L, partners=c("inputs", "outputs"),
     }
     tres$pre_key=keys(tres, idcol="pre_id")
     tres$post_key=keys(tres, idcol='post_id')
+    if(!is.null(mapping)) {
+      partner_key <- if(partners=='inputs') tres$pre_key else tres$post_key
+      tres$shared_label=shared_labels(partner_key, mapping)
+      if(nrow(tres)>0 && all(is.na(tres$shared_label)))
+        warning("None of the ", partners, " found for `", n, "` has a label in ",
+                "`mapping`. Do its ids come from another version of the dataset?")
+    }
     res[[n]]=tres
   }
   if(isTRUE(bind.rows)) {
@@ -125,26 +158,37 @@ cf_partners <- function(ids, threshold=1L, partners=c("inputs", "outputs"),
 
 # private function to match types across datasets
 # @param min_datasets How many datasets a type must be in to be included in the
-#   output \code{Inf} => all datasets must contain the cell type. We may want to
-#   make this cleverer e.g. by providing lists of *all* cell types for the
-#   different datasets so that when cell types are found in the dataset but
-#   missing from the partners we can use that negative result.
+#   output \code{Inf} => all datasets must contain the cell type.
+# @param mapping Optional prepared mapping when grouping by shared_label. This
+#   lists the labels of all neurons, so we can count the datasets in which a label
+#   exists rather than those where it was found amongst the partners. A type that
+#   is missing from the partners in one dataset is then kept as a difference.
+# @param datasets The datasets that were queried (only used with a mapping)
 # partners argument is just used to construct a warning message
-match_types <- function(x, group="type", partners="", min_datasets=Inf) {
+match_types <- function(x, group="type", partners="", min_datasets=Inf,
+                        mapping=NULL, datasets=NULL) {
   stopifnot(is.data.frame(x))
-  ndatasets=dplyr::n_distinct(x$dataset)
+  usemap=!is.null(mapping)
+  ndatasets=if(usemap) length(datasets) else dplyr::n_distinct(x$dataset)
   if(!is.finite(min_datasets))
     min_datasets=ndatasets
   else if(min_datasets<0)
     min_datasets=ndatasets+min_datasets
 
-  xg <- x %>%
-    dplyr::group_by_at(group) %>%
-    dplyr::mutate(nd=dplyr::n_distinct(dataset)) %>%
-    dplyr::ungroup()
+  if(usemap) {
+    # partners without a label (nd=0) can never be matched
+    min_datasets=max(min_datasets, 1L)
+    xg <- tibble::as_tibble(x)
+    xg$nd <- count_label_datasets(x[[group]], mapping, datasets)
+  } else {
+    xg <- x %>%
+      dplyr::group_by_at(group) %>%
+      dplyr::mutate(nd=dplyr::n_distinct(dataset)) %>%
+      dplyr::ungroup()
+  }
   todrop <- xg %>%
     dplyr::filter(nd<min_datasets)
-  if(ndatasets>1)
+  if(ndatasets>1 || usemap)
     message("Matching types across datasets. Keeping ",
           nrow(x) - nrow(todrop), "/", nrow(x),
           " ", substr(partners,1,nchar(partners)-1),
@@ -180,8 +224,9 @@ connection_table2queryids <- function(x) {
 #' @param normalise Whether to normalise the reported weights as a fraction of
 #'   the total for each query cell type (or individual query neuron when
 #'   \code{aggregate.query=TRUE}).
-#' @param group Name of the column to use for grouping. Defaults to type but
-#'   other options could be useful e.g. class or group.
+#' @param group Name of the column to use for grouping. Defaults to type (or
+#'   shared_label with a \code{mapping}) but other options could be useful e.g.
+#'   class or group.
 #' @inheritParams cf_partners
 #' @return a data.frame or (sparse) matrix based on \code{rval}. The column
 #'   \code{n} refers to the number of \emph{partner} neurons.
@@ -189,6 +234,12 @@ connection_table2queryids <- function(x) {
 #' @details This function currently groups by dataset, and pre and postsynaptic
 #'   type. It does not currently group by side. The forms returning matrices
 #'   rely on \code{coconat::\link[coconat]{partner_summary2adjacency_matrix}}.
+#'
+#'   When grouping by the shared labels of a \code{mapping}, partners without a
+#'   label are dropped. They still count towards the total used by
+#'   \code{normalise}, so the weights for each query add up to the fraction of
+#'   its connections that are with labelled partners. Query neurons without a
+#'   label are kept in a group called \code{NA}.
 #'
 #' @examples
 #' \dontrun{
@@ -200,21 +251,30 @@ connection_table2queryids <- function(x) {
 #' lal78in %>%
 #'   tidyr::pivot_wider(id_cols = c(type.pre),
 #'     names_from = c(type.post,dataset), values_from = weight, values_fill = 0)
+#'
+#' # group by labels from a saved cocoa project
+#' cf_partner_summary(cf_ids("DNa02", datasets=c("hemibrain", "malecns")),
+#'   threshold=10, partners='in', mapping="myproject/mapping.parquet")
 #' }
 #' @importFrom glue glue
 #' @importFrom dplyr .data select mutate left_join group_by n_distinct summarise
 #'   arrange desc across ungroup
 cf_partner_summary <- function(ids, threshold=1L, partners=c("inputs", "outputs"),
                                aggregate.query=TRUE, normalise=FALSE,
-                               group='type',
+                               group=if(is.null(mapping)) 'type' else 'shared_label',
                                rval=c("data.frame", "sparse", "matrix"),
                                MoreArgs=list(),
-                               use_superclass=getOption("coconatfly.use_superclass", FALSE)) {
+                               use_superclass=getOption("coconatfly.use_superclass", FALSE),
+                               mapping=NULL) {
   # ids=expand_ids(ids)
   partners=match.arg(partners)
   rval=match.arg(rval)
-  pp=cf_partners(ids, threshold = threshold, partners = partners, MoreArgs=MoreArgs)
+  mapping=prepare_mapping(mapping)
+  pp=cf_partners(ids, threshold = threshold, partners = partners,
+                 MoreArgs=MoreArgs, mapping=mapping)
   qmeta=cf_meta(ids)
+  if(!is.null(mapping))
+    qmeta$shared_label=shared_labels(qmeta$key, mapping)
   if(length(group)>1)
     warning("The first grouping column will be used as a master group!")
   if(!all(group %in% colnames(pp)))
@@ -256,6 +316,10 @@ cf_partner_summary <- function(ids, threshold=1L, partners=c("inputs", "outputs"
   }
   if(normalise) {
     pp2 <- pp2 %>% group_by(query) %>% mutate(weight=weight/sum(weight)) %>% ungroup()
+  }
+  if(!is.null(mapping) && 'shared_label' %in% group) {
+    # after normalising so that weights remain a fraction of all connections
+    pp2 <- pp2 %>% filter(!is.na(.data[[paste0("shared_label.", pfix)]]))
   }
 
   if(rval=='data.frame') {

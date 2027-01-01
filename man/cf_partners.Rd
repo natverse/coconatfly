@@ -12,7 +12,8 @@ cf_partners(
   MoreArgs = list(),
   keep.all = FALSE,
   use_superclass = getOption("coconatfly.use_superclass", FALSE),
-  harmonise_class = getOption("coconatfly.harmonise_class", FALSE)
+  harmonise_class = getOption("coconatfly.harmonise_class", FALSE),
+  mapping = NULL
 )
 }
 \arguments{
@@ -43,9 +44,17 @@ columns to superclass/class/subclass. Can also be set via the
 \item{harmonise_class}{If \code{TRUE}, harmonise class values to malecns
 style across all datasets. Can also be set via the
 \code{coconatfly.harmonise_class} option.}
+
+\item{mapping}{Optional cell type labels shared across datasets. Either a
+\code{data.frame} with columns \code{dataset}, \code{id} and \code{label}
+or the path to a parquet, arrow, feather or csv file containing one, such
+as the \code{mapping.parquet} of a saved cocoa project. See details.}
 }
 \value{
-A data.frame or a named list (when \code{bind.rows=FALSE})
+A data.frame or a named list (when \code{bind.rows=FALSE}). When
+  \code{mapping} is supplied there is an additional column
+  \code{shared_label} for the partner neurons, which is \code{NA} for those
+  without a label.
 }
 \description{
 Flexible function for fetching partner data across datasets
@@ -60,6 +69,17 @@ fancr and fafbseg functions have usually used a \code{>}
   layer names the arguments that will be passed to dataset-specific functions
   such as \code{fafbseg::flywire_partner_summary2} and
   \code{malevnc::manc_connection_table}.
+
+  \code{mapping} assigns neurons to cell types that are shared across
+  datasets, e.g. as worked out by the
+  \href{https://github.com/flyconnectome/cocoa}{cocoa} Python package. It has
+  one row for each neuron with columns \code{dataset}, \code{id} and
+  \code{label}. Any other columns, rows without a label and datasets unknown
+  to coconatfly are ignored. If a neuron has more than one label then the
+  first is used. Ids must come from the same version of each dataset as the
+  connectivity data; you will get a warning when none of the partners in a
+  dataset has a label. \code{\link{hemibrain_malecns_mapping}} is an example
+  for the hemibrain and male CNS.
 }
 \examples{
 \donttest{
@@ -77,5 +97,9 @@ cf_partners(cf_ids(malecns='AVLP539'), partners = 'o', threshold=100)
 # use MoreArgs to prefer foreign (flywire/manc) cell types for malecns
 cf_partners(cf_ids(malecns='AVLP539'), partners = 'o', threshold=100,
   MoreArgs = list(malecns=list(prefer.foreign=TRUE))
+
+# add shared labels from a saved cocoa project
+cf_partners(cf_ids('DNa02', datasets = c("hemibrain", "malecns")),
+  threshold=5, mapping = "myproject/mapping.parquet")
 }
 }

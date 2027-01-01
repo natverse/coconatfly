@@ -10,10 +10,11 @@ cf_partner_summary(
   partners = c("inputs", "outputs"),
   aggregate.query = TRUE,
   normalise = FALSE,
-  group = "type",
+  group = if (is.null(mapping)) "type" else "shared_label",
   rval = c("data.frame", "sparse", "matrix"),
   MoreArgs = list(),
-  use_superclass = getOption("coconatfly.use_superclass", FALSE)
+  use_superclass = getOption("coconatfly.use_superclass", FALSE),
+  mapping = NULL
 )
 }
 \arguments{
@@ -34,8 +35,9 @@ the partner neurons.}
 the total for each query cell type (or individual query neuron when
 \code{aggregate.query=TRUE}).}
 
-\item{group}{Name of the column to use for grouping. Defaults to type but
-other options could be useful e.g. class or group.}
+\item{group}{Name of the column to use for grouping. Defaults to type (or
+shared_label with a \code{mapping}) but other options could be useful e.g.
+class or group.}
 
 \item{rval}{Choose what the function will return. \code{sparse} and
 \code{matrix} return sparse and dense (standard) matrices, respectively.}
@@ -46,6 +48,11 @@ other options could be useful e.g. class or group.}
 \item{use_superclass}{If \code{TRUE}, rename class/subclass/subsubclass
 columns to superclass/class/subclass. Can also be set via the
 \code{coconatfly.use_superclass} option.}
+
+\item{mapping}{Optional cell type labels shared across datasets. Either a
+\code{data.frame} with columns \code{dataset}, \code{id} and \code{label}
+or the path to a parquet, arrow, feather or csv file containing one, such
+as the \code{mapping.parquet} of a saved cocoa project. See details.}
 }
 \value{
 a data.frame or (sparse) matrix based on \code{rval}. The column
@@ -58,6 +65,12 @@ Summarise the connectivity of a set of neurons grouping by type
 This function currently groups by dataset, and pre and postsynaptic
   type. It does not currently group by side. The forms returning matrices
   rely on \code{coconat::\link[coconat]{partner_summary2adjacency_matrix}}.
+
+  When grouping by the shared labels of a \code{mapping}, partners without a
+  label are dropped. They still count towards the total used by
+  \code{normalise}, so the weights for each query add up to the fraction of
+  its connections that are with labelled partners. Query neurons without a
+  label are kept in a group called \code{NA}.
 }
 \examples{
 \dontrun{
@@ -69,5 +82,9 @@ lal78in \%>\%
 lal78in \%>\%
   tidyr::pivot_wider(id_cols = c(type.pre),
     names_from = c(type.post,dataset), values_from = weight, values_fill = 0)
+
+# group by labels from a saved cocoa project
+cf_partner_summary(cf_ids("DNa02", datasets=c("hemibrain", "malecns")),
+  threshold=10, partners='in', mapping="myproject/mapping.parquet")
 }
 }

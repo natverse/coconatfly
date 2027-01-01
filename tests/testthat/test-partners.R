@@ -8,10 +8,12 @@ test_that("cf_partners works", {
 
 test_that("cf_partner_summary works", {
   skip_if_not_installed('reticulate')
-  expect_s3_class(
-    dnao <- cf_partner_summary(cf_ids(fanc="/DNa02"), threshold = 10, partners = 'o'),
-    'data.frame'
-  )
+  reticulate::py_clear_last_error()
+  dnao <- try(cf_partner_summary(cf_ids(fanc="/DNa02"), threshold = 10, partners = 'o'))
+  # python errors come from the FANC server, so do not skip for errors in R code
+  skip_if(inherits(dnao, 'try-error') && !is.null(reticulate::py_last_error()),
+          message = 'FANC server is unavailable.')
+  expect_s3_class(dnao, 'data.frame')
   expect_true(any(grepl("w-cHIN", dnao$type.post)))
 })
 

@@ -15,6 +15,7 @@ Description: Experimental package to enable comparative connectomics analysis of
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true
+LazyDataCompression: xz
 Depends: 
     R (>= 2.10),
     nat (>= 1.10.2.9000)

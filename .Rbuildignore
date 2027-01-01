@@ -16,3 +16,4 @@ package-secrets.txt
 ^vignettes/TuBu\.Rmd$
 ^\.claude$
 ^.*-plan\.md$
+^data-raw$

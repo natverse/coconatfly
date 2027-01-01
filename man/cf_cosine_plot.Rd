@@ -14,13 +14,14 @@ cf_cosine_plot(
   min_frac = 0.005,
   remove_query = FALSE,
   labRow = "{type}_{coconatfly::abbreviate_datasets(dataset)}{side}",
-  group = "type",
+  group = if (is.null(mapping)) "type" else "shared_label",
   heatmap = TRUE,
   matrix = FALSE,
   interactive = FALSE,
   drop_dataset_prefix = FALSE,
   keep.all.meta = TRUE,
   min_datasets = Inf,
+  mapping = NULL,
   nas = c("zero", "drop"),
   method = c("ward.D", "single", "complete", "average", "mcquitty", "median", "centroid",
     "ward.D2")
@@ -30,7 +31,7 @@ multi_connection_table(
   ids,
   partners = c("inputs", "outputs"),
   threshold = 1L,
-  group = "type",
+  group = if (is.null(mapping)) "type" else "shared_label",
   nhops = 0L,
   min_frac = 0.005,
   drop_query_partners = FALSE,
@@ -39,6 +40,7 @@ multi_connection_table(
   prefer.foreign = NA,
   keep.all = FALSE,
   MoreArgs = NULL,
+  mapping = NULL,
   ...
 )
 }
@@ -75,8 +77,9 @@ of neurons specified by \code{ids}. See \bold{details} for an important
 limitation in the second case.}
 
 \item{group}{The name or the grouping column for partner connectivity
-(defaults to \code{"type"}) or a logical where \code{group=FALSE} means no
-grouping (see details).}
+(defaults to \code{"type"}, or \code{"shared_label"} with a
+\code{mapping}) or a logical where \code{group=FALSE} means no grouping (see
+details).}
 
 \item{heatmap}{A logical indicating whether or not to plot the heatmap
 \emph{OR} a function to plot the heatmap whose argument names are
@@ -104,7 +107,13 @@ for details.}
 output. The default of \code{Inf} => all datasets must contain the cell
 type. A negative number defines the number of datasets from which a type can
 be missing. For example \code{-1} would mean that types would still be
-included even if they are missing from one dataset.}
+included even if they are missing from one dataset. See details for how
+datasets are counted with a \code{mapping}.}
+
+\item{mapping}{Optional cell type labels shared across datasets. Either a
+\code{data.frame} with columns \code{dataset}, \code{id} and \code{label}
+or the path to a parquet, arrow, feather or csv file containing one, such
+as the \code{mapping.parquet} of a saved cocoa project. See details.}
 
 \item{nas}{What to do with entries that have NAs. Default is to set them to 0
 similarity.}
@@ -162,6 +171,22 @@ examples.
   \code{group} can be set to other metadata columns such as \code{class} or
   \code{hemilineage}, \code{serial} (serially homologous cell group) if
   available. This can reveal other interesting features of organisation.
+
+  \bold{Shared labels}. Cell types often have different names in different
+  datasets, or are split in one and merged in another. If you supply a
+  \code{mapping} (see \code{\link{cf_partners}} for the format) then partners
+  are grouped by the resulting \code{shared_label} column rather than by
+  \code{type}, and partners without a label are dropped. \code{min_datasets}
+  then counts the datasets in which any neuron has the label according to
+  \code{mapping}, rather than those where it was found amongst the partners.
+  Types that are partners in only one dataset therefore count as a difference
+  between the query neurons instead of being left out.
+
+  Tables made by \code{multi_connection_table} with a \code{mapping} are also
+  grouped by \code{shared_label}, so that is the column to edit if you want to
+  adjust the types before plotting. If you chose another \code{group} for
+  \code{multi_connection_table} then you must also pass it to
+  \code{cf_cosine_plot}.
 
   \bold{Multihop (effective) connectivity}. By default (\code{nhops=0})
   neurons are clustered by their direct partners. Setting \code{nhops>0}
@@ -226,7 +251,9 @@ At present the malecns dataset is the best integrated of all with
  improvements, so \code{prefer.foreign=FALSE} would be better. The default
  setting of \code{prefer.foreign=NA} therefore chooses
  \code{prefer.foreign=TRUE} when malecns and at least one other dataset are
- being requested and \code{FALSE} otherwise.
+ being requested and \code{FALSE} otherwise. It also chooses \code{FALSE} when
+ grouping by the shared labels of a \code{mapping}, since types are then not
+ used for matching.
 
  Nevertheless, if you want really tight control of the type to type mapping
  it is recommended to fetch with \code{prefer.foreign=F, min_datasets=1} and
@@ -304,6 +331,13 @@ dev.off()
 
 # look at the results interactively
 cf_cosine_plot(cf_ids("/type:LAL.+"), interactive=TRUE)
+
+# match partners using cell type labels shared across datasets
+cf_cosine_plot(cf_ids("/type:LAL.+", datasets=c("hemibrain", "malecns")),
+  mapping=hemibrain_malecns_mapping)
+# the same with labels from a saved cocoa project
+cf_cosine_plot(cf_ids("/type:LAL.+", datasets=c("hemibrain", "malecns")),
+  mapping="myproject/mapping.parquet")
 }
 
 \donttest{
