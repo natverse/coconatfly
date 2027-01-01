@@ -6,6 +6,8 @@
   bigclust, to `cf_ids()` lists or calls
 * new `drop_query_partners` argument for `multi_connection_table()` to leave out
   connections between the query neurons
+* numeric ids that may already have been rounded to a different id (2^53 or more)
+  now give a warning as well as becoming `NA`
 
 # coconatfly 0.2.4
 ## What's Changed

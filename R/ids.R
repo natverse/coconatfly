@@ -1,15 +1,6 @@
-id2int64 <- function(x) {
-  if(bit64::is.integer64(x)) return(x)
-
-  if(is.numeric(x)) {
-    bad_doubles = x>= 2^53
-    x[bad_doubles]=NA
-  }
-  bit64::as.integer64(x)
-}
-
 # extract numeric ids but pass on other character vectors such as queries
 # always returns bit64 so results are easy to spot
+#' @importFrom nat.utils id2int64
 extract_ids <- function(x) {
   if(is.character(x) && length(x)==1 && !fafbseg:::valid_id(x, na.ok = T) && !grepl("http", x) && grepl("^\\s*(([a-z:]{1,3}){0,1}[0-9,\\s]+)+$",x, perl=T)) {
     sx=gsub("[a-z:,\\s]+"," ", x, perl = T)
