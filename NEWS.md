@@ -12,6 +12,8 @@
 * `cf_partner_summary()` can also group neurons by the shared labels of a `mapping`
 * new `hemibrain_malecns_mapping` dataset with shared labels for the hemibrain
   (v1.2.3) and male CNS (v1.0.1)
+* numeric ids that may already have been rounded to a different id (2^53 or more)
+  now give a warning as well as becoming `NA`
 
 # coconatfly 0.2.4
 ## What's Changed

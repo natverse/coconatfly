@@ -87,3 +87,13 @@ test_that("extra datasets", {
   expect_equal(rhu2 <- cf_ids(rhubarb=10001:10003),
                list(rhubarb=10001:10003), ignore_attr = TRUE)
 })
+
+test_that("extract_ids converts ids exactly", {
+  expect_identical(extract_ids("DNp01"), "DNp01")
+  expect_identical(as.character(extract_ids(c(1e5, 3e9))), c("100000", "3000000000"))
+  expect_identical(as.character(extract_ids("fw:4611686018427387904, 100000")),
+                   c("4611686018427387904", "100000"))
+  # may already have been rounded to another id
+  expect_warning(ids <- extract_ids(c(1, 2^53)), "1 of 2 ids")
+  expect_identical(as.character(ids), c("1", NA))
+})
