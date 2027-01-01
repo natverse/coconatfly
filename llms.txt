@@ -334,8 +334,6 @@ Fetch neuron metadata and synaptic partner information
 - [`cf_cosine_plot()`](https://natverse.org/coconatfly/reference/cf_cosine_plot.md)
   [`multi_connection_table()`](https://natverse.org/coconatfly/reference/cf_cosine_plot.md)
   : Multi dataset cosine clustering
-- [`hemibrain_malecns_mapping`](https://natverse.org/coconatfly/reference/hemibrain_malecns_mapping.md)
-  : Cell type labels shared by the hemibrain and male CNS datasets
 
 ## Visualisation
 
